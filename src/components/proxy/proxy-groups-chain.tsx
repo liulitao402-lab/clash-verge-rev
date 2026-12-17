@@ -96,6 +96,7 @@ interface ProxyGroupsChainProps {
   onLocation: (groupName: string) => void
   onGroupSelect: (groupName: string) => void
   onScrollToTop: () => void
+  onEditGroup?: (groupName: string) => void
 }
 
 // ---- Sub-components ----
@@ -236,6 +237,7 @@ function ProxyVirtualList({
   onCheckAll,
   onHeadState,
   onChangeProxy,
+  onEditGroup,
 }: {
   parentRef: RefObject<HTMLDivElement | null>
   height: string
@@ -249,6 +251,7 @@ function ProxyVirtualList({
   onCheckAll: (groupName: string) => void
   onHeadState: (groupName: string, patch: Partial<HeadState>) => void
   onChangeProxy: (group: ProxyGroupView, member: ResolvedProxyMember) => void
+  onEditGroup?: (groupName: string) => void
 }) {
   const theme = useTheme()
   const stickyBackground =
@@ -289,6 +292,7 @@ function ProxyVirtualList({
               onCheckAll={onCheckAll}
               onHeadState={onHeadState}
               onChangeProxy={onChangeProxy}
+              onEditGroup={onEditGroup}
               isChainMode={isChainMode}
             />
           </div>
@@ -321,6 +325,7 @@ export function ProxyGroupsChain(props: ProxyGroupsChainProps) {
     onLocation,
     onGroupSelect,
     onScrollToTop,
+    onEditGroup,
   } = props
   const { proxyView } = useProxiesData()
   const { onDragEnd: onHeaderDragEnd } = useProxyGroupHeaderLayout()
@@ -500,6 +505,7 @@ export function ProxyGroupsChain(props: ProxyGroupsChainProps) {
         onCheckAll={onCheckAll}
         onHeadState={onHeadState}
         onChangeProxy={handleChangeProxy}
+        onEditGroup={onEditGroup}
       />
     </DragDropProvider>
   )

@@ -1,4 +1,5 @@
 import AccessTimeRounded from '@mui/icons-material/AccessTimeRounded'
+import EditRounded from '@mui/icons-material/EditRounded'
 import MyLocationRounded from '@mui/icons-material/MyLocationRounded'
 import NetworkCheckRounded from '@mui/icons-material/NetworkCheckRounded'
 import SearchOffRounded from '@mui/icons-material/SearchOffRounded'
@@ -34,6 +35,7 @@ interface Props {
   onLocation: (groupName: string) => void
   onCheckDelay: (groupName: string) => void
   onHeadState: (groupName: string, val: Partial<HeadState>) => void
+  onEditGroup?: (groupName: string) => void
 }
 
 export const ProxyGroupTools = memo(function ProxyGroupTools(props: Props) {
@@ -46,6 +48,7 @@ export const ProxyGroupTools = memo(function ProxyGroupTools(props: Props) {
     onCheckDelay,
     onHeadState,
     onLocation,
+    onEditGroup,
   } = props
 
   const {
@@ -146,6 +149,20 @@ export const ProxyGroupTools = memo(function ProxyGroupTools(props: Props) {
       }}
     >
       {side === 'right' && textInput}
+      {onEditGroup && (
+        <IconButton
+          size="small"
+          color="inherit"
+          title={t('profiles.components.menu.editGroups')}
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            onEditGroup(groupName)
+          }}
+        >
+          <EditRounded fontSize="inherit" />
+        </IconButton>
+      )}
       <IconButton
         size="small"
         color="inherit"

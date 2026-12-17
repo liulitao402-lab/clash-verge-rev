@@ -1,3 +1,4 @@
+import { PointerActivationConstraints } from '@dnd-kit/dom'
 import { move } from '@dnd-kit/helpers'
 import {
   DragDropProvider,
@@ -56,7 +57,16 @@ interface GroupedVirtualListProps<T> {
   style?: CSSProperties
 }
 
-const GROUPED_LIST_SENSORS = [PointerSensor, KeyboardSensor]
+// A mouse press on the drag handle otherwise starts a drag before
+// click/dblclick can reach the row, which breaks double-click editing.
+const groupedListPointerSensor = PointerSensor.configure({
+  activationConstraints: (event) =>
+    event.pointerType === 'touch'
+      ? [new PointerActivationConstraints.Delay({ value: 250, tolerance: 5 })]
+      : [new PointerActivationConstraints.Distance({ value: 5 })],
+})
+
+const GROUPED_LIST_SENSORS = [groupedListPointerSensor, KeyboardSensor]
 
 /**
  * 用于编辑规则/节点/代理组功能的 prepend/original/append 分组虚拟化列表

@@ -1,5 +1,8 @@
 {
   "page": {
+    "actions": {
+      "addRule": "Add Rule"
+    },
     "provider": {
       "trigger": "Provedor de regras",
       "dialogTitle": "Provedores de regras",

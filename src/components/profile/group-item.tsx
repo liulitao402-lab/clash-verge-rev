@@ -13,10 +13,11 @@ interface Props {
   type: 'prepend' | 'original' | 'delete' | 'append'
   group: IProxyGroupConfig
   onDelete: () => void
+  onDoubleClick?: () => void
 }
 
 export const GroupItem = (props: Props) => {
-  const { type, group, onDelete } = props
+  const { type, group, onDelete, onDoubleClick } = props
   const isSortable = type === 'prepend' || type === 'append'
 
   const iconCachePath = useIconCache({
@@ -27,6 +28,7 @@ export const GroupItem = (props: Props) => {
   return (
     <ListItem
       dense
+      onDoubleClick={onDoubleClick}
       sx={({ palette }) => ({
         position: 'relative',
         background:
@@ -99,7 +101,7 @@ export const GroupItem = (props: Props) => {
           },
         }}
       />
-      <IconButton onClick={onDelete}>
+      <IconButton onClick={onDelete} onDoubleClick={(e) => e.stopPropagation()}>
         {type === 'delete' ? <UndoRounded /> : <DeleteForeverRounded />}
       </IconButton>
     </ListItem>

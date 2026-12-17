@@ -41,6 +41,7 @@ interface RenderProps {
     member: ResolvedProxyMember,
   ) => void
   onGroupToggle?: (group: IRenderItem['group']) => void
+  onEditGroup?: (groupName: string) => void
 }
 
 const ProxyGroupHeader = (props: RenderProps) => {
@@ -52,6 +53,7 @@ const ProxyGroupHeader = (props: RenderProps) => {
     onCheckAll,
     onHeadState,
     onGroupToggle,
+    onEditGroup,
   } = props
   const { group, headState } = item
   const { verge } = useVerge()
@@ -182,6 +184,7 @@ const ProxyGroupHeader = (props: RenderProps) => {
         onLocation={onLocation}
         onCheckDelay={onCheckAll}
         onHeadState={onHeadState}
+        onEditGroup={onEditGroup}
       />
       {!toolsOnLeft && proxyCount}
     </ProxyGroupHeaderBlock>

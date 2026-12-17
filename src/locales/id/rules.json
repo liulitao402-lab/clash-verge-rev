@@ -1,5 +1,8 @@
 {
   "page": {
+    "actions": {
+      "addRule": "Add Rule"
+    },
     "provider": {
       "trigger": "Penyedia Aturan",
       "dialogTitle": "Penyedia Aturan",
