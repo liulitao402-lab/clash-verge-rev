@@ -58,11 +58,34 @@ interface Props {
   profileUid: string
   property: string
   open: boolean
+  initialGroupName?: string
   onClose: () => void
   onSave?: (prev?: string, curr?: string) => void
 }
 
 const builtinProxyPolicies = ['DIRECT', 'REJECT', 'REJECT-DROP', 'PASS']
+
+const parseOptionalInt = (value: string): number | undefined => {
+  if (value.trim() === '') return undefined
+  const parsed = Number.parseInt(value, 10)
+  return Number.isNaN(parsed) ? undefined : parsed
+}
+
+const DEFAULT_GROUP_VALUES: Partial<IProxyGroupConfig> = {
+  type: 'select',
+  name: '',
+  interval: 300,
+  timeout: 5000,
+  'max-failed-times': 5,
+  lazy: true,
+}
+
+type GroupCategory = GroupedVirtualItem<IProxyGroupConfig>['category']
+
+interface EditingGroup {
+  category: GroupCategory
+  name: string
+}
 
 const PROXY_STRATEGY_LABEL_KEYS: Record<string, TranslationKey> = {
   select: 'proxies.components.enums.strategies.select',
@@ -137,8 +160,16 @@ const findRealIndex = (
 }
 
 export const GroupsEditorViewer = (props: Props) => {
-  const { mergeUid, proxiesUid, profileUid, property, open, onClose, onSave } =
-    props
+  const {
+    mergeUid,
+    proxiesUid,
+    profileUid,
+    property,
+    open,
+    initialGroupName,
+    onClose,
+    onSave,
+  } = props
   const { t } = useTranslation()
   const translateStrategy = useCallback(
     (value: string) =>
@@ -162,14 +193,7 @@ export const GroupsEditorViewer = (props: Props) => {
   const [match, setMatch] = useState(() => (_: string) => true)
   const [interfaceNameList, setInterfaceNameList] = useState<string[]>([])
   const { control, ...formIns } = useForm<IProxyGroupConfig>({
-    defaultValues: {
-      type: 'select',
-      name: '',
-      interval: 300,
-      timeout: 5000,
-      'max-failed-times': 5,
-      lazy: true,
-    },
+    defaultValues: DEFAULT_GROUP_VALUES,
   })
   const [groupList, setGroupList] = useState<IProxyGroupConfig[]>([])
   const [originPolicy, setOriginPolicy] = useState<{
@@ -180,7 +204,20 @@ export const GroupsEditorViewer = (props: Props) => {
   const [prependSeq, setPrependSeq] = useState<IProxyGroupConfig[]>([])
   const [appendSeq, setAppendSeq] = useState<IProxyGroupConfig[]>([])
   const [deleteSeq, setDeleteSeq] = useState<string[]>([])
+  const [editingGroup, setEditingGroup] = useState<EditingGroup | null>(null)
   const hasLoadedSeqConfigRef = useRef(false)
+  // useForm creates a new reset function every render. Keep the latest in a
+  // ref so the stable double-click handler can live in effect dependencies.
+  const resetRef = useRef(formIns.reset)
+  resetRef.current = formIns.reset
+
+  const handleEditGroup = useCallback(
+    (category: GroupCategory, group: IProxyGroupConfig) => {
+      setEditingGroup({ category, name: group.name })
+      resetRef.current({ ...DEFAULT_GROUP_VALUES, ...group })
+    },
+    [],
+  )
 
   const filteredPrependSeq = useMemo(
     () => prependSeq.filter((group) => match(group.name)),
@@ -215,6 +252,7 @@ export const GroupsEditorViewer = (props: Props) => {
         <GroupItem
           type={isDeleted ? 'delete' : 'original'}
           group={item}
+          onDoubleClick={() => handleEditGroup(category, item)}
           onDelete={() => {
             if (isDeleted) {
               setDeleteSeq((prev) => prev.filter((v) => v !== item.name))
@@ -231,8 +269,14 @@ export const GroupsEditorViewer = (props: Props) => {
         <GroupItem
           type="prepend"
           group={item}
+          onDoubleClick={() => handleEditGroup(category, item)}
           onDelete={() => {
             setPrependSeq((prev) => prev.filter((v) => v.name !== item.name))
+            setEditingGroup((prev) =>
+              prev?.category === 'prepend' && prev.name === item.name
+                ? null
+                : prev,
+            )
           }}
         />
       )
@@ -242,8 +286,14 @@ export const GroupsEditorViewer = (props: Props) => {
       <GroupItem
         type="append"
         group={item}
+        onDoubleClick={() => handleEditGroup(category, item)}
         onDelete={() => {
           setAppendSeq((prev) => prev.filter((v) => v.name !== item.name))
+          setEditingGroup((prev) =>
+            prev?.category === 'append' && prev.name === item.name
+              ? null
+              : prev,
+          )
         }}
       />
     )
@@ -274,6 +324,7 @@ export const GroupsEditorViewer = (props: Props) => {
 
   const fetchContent = useCallback(async () => {
     hasLoadedSeqConfigRef.current = false
+    setEditingGroup(null)
     const data = await readProfileFile(property)
     const obj = parseYamlSafe(data) as ISeqProfileConfig | null | undefined
 
@@ -285,8 +336,10 @@ export const GroupsEditorViewer = (props: Props) => {
       return
     }
 
-    setPrependSeq(obj?.prepend || [])
-    setAppendSeq(obj?.append || [])
+    const prepend = obj?.prepend || []
+    const append = obj?.append || []
+    setPrependSeq(prepend)
+    setAppendSeq(append)
     setDeleteSeq((prev) => {
       const normalized = normalizeDeleteSeq(obj?.delete)
       if (
@@ -298,9 +351,11 @@ export const GroupsEditorViewer = (props: Props) => {
       return normalized
     })
     hasLoadedSeqConfigRef.current = true
+    return { prepend, append }
   }, [property])
 
   const handleVisualizationToggle = () => {
+    setEditingGroup(null)
     if (visualization) {
       setVisualization(false)
       return
@@ -432,7 +487,9 @@ export const GroupsEditorViewer = (props: Props) => {
     )
 
     setProxyProviderList(Object.keys(provider))
-    setGroupList(originGroupsObj?.['proxy-groups'] || [])
+    const originGroups = originGroupsObj?.['proxy-groups'] || []
+    setGroupList(originGroups)
+    return originGroups
   }, [mergeUid, profileUid])
   const getInterfaceNameList = useCallback(async () => {
     const list = await getNetworkInterfaces()
@@ -455,10 +512,34 @@ export const GroupsEditorViewer = (props: Props) => {
 
   useEffect(() => {
     if (!open) return
-    Promise.all([fetchContent(), fetchProfile(), getInterfaceNameList()]).catch(
-      showNotice.error,
-    )
-  }, [fetchContent, fetchProfile, getInterfaceNameList, open])
+    Promise.all([fetchContent(), fetchProfile(), getInterfaceNameList()])
+      .then(([seq, originGroups]) => {
+        if (!initialGroupName || !seq) return
+
+        const findGroup = (
+          groups: IProxyGroupConfig[],
+          category: GroupCategory,
+        ) => {
+          const group = groups.find((item) => item.name === initialGroupName)
+          return group ? { category, group } : undefined
+        }
+        const initialGroup =
+          findGroup(seq.prepend, 'prepend') ??
+          findGroup(seq.append, 'append') ??
+          findGroup(originGroups, 'original')
+        if (initialGroup) {
+          handleEditGroup(initialGroup.category, initialGroup.group)
+        }
+      })
+      .catch(showNotice.error)
+  }, [
+    fetchContent,
+    fetchProfile,
+    getInterfaceNameList,
+    handleEditGroup,
+    initialGroupName,
+    open,
+  ])
 
   useEffect(() => {
     return () => {
@@ -471,6 +552,92 @@ export const GroupsEditorViewer = (props: Props) => {
     const group = formIns.getValues()
     if (group.name === '') {
       throw new Error(t('profiles.modals.groupsEditor.errors.nameRequired'))
+    }
+  }
+
+  const handleSaveGroup = (category: 'prepend' | 'append') => {
+    try {
+      validateGroup()
+      const values = formIns.getValues()
+      const editing = editingGroup
+
+      const isBeingEdited = (groupCategory: GroupCategory, name: string) =>
+        editing?.category === groupCategory && editing.name === name
+
+      const nameExists =
+        prependSeq.some(
+          (group) =>
+            group.name === values.name && !isBeingEdited('prepend', group.name),
+        ) ||
+        appendSeq.some(
+          (group) =>
+            group.name === values.name && !isBeingEdited('append', group.name),
+        ) ||
+        groupList.some(
+          (group) =>
+            group.name === values.name &&
+            !deleteSeq.includes(group.name) &&
+            !isBeingEdited('original', group.name),
+        )
+
+      if (nameExists) {
+        throw new Error(t('profiles.modals.groupsEditor.errors.nameExists'))
+      }
+
+      if (editing?.category === 'prepend' || editing?.category === 'append') {
+        const editingCategory = editing.category
+        setPrependSeq((prev) => {
+          if (editingCategory === 'prepend') {
+            return category === 'prepend'
+              ? prev.map((group) =>
+                  group.name === editing.name ? values : group,
+                )
+              : prev.filter((group) => group.name !== editing.name)
+          }
+          return category === 'prepend'
+            ? prev.some((group) => group.name === values.name)
+              ? prev
+              : [values, ...prev]
+            : prev
+        })
+        setAppendSeq((prev) => {
+          if (editingCategory === 'append') {
+            return category === 'append'
+              ? prev.map((group) =>
+                  group.name === editing.name ? values : group,
+                )
+              : prev.filter((group) => group.name !== editing.name)
+          }
+          return category === 'append'
+            ? prev.some((group) => group.name === values.name)
+              ? prev
+              : [...prev, values]
+            : prev
+        })
+      } else {
+        if (editing?.category === 'original') {
+          setDeleteSeq((prev) =>
+            prev.includes(editing.name) ? prev : [...prev, editing.name],
+          )
+        }
+        if (category === 'prepend') {
+          setPrependSeq((prev) =>
+            prev.some((group) => group.name === values.name)
+              ? prev
+              : [values, ...prev],
+          )
+        } else {
+          setAppendSeq((prev) =>
+            prev.some((group) => group.name === values.name)
+              ? prev
+              : [...prev, values],
+          )
+        }
+      }
+
+      setEditingGroup(null)
+    } catch (err) {
+      showNotice.error(err)
     }
   }
 
@@ -637,6 +804,7 @@ export const GroupsEditorViewer = (props: Props) => {
                         }}
                         multiple
                         options={proxyPolicyList}
+                        value={field.value ?? []}
                         disableCloseOnSelect
                         onChange={(_, value) => value && field.onChange(value)}
                         renderInput={(params) => <TextField {...params} />}
@@ -672,6 +840,7 @@ export const GroupsEditorViewer = (props: Props) => {
                         sx={{ width: 'calc(100% - 150px)' }}
                         multiple
                         options={proxyProviderList}
+                        value={field.value ?? []}
                         disableCloseOnSelect
                         onChange={(_, value) => value && field.onChange(value)}
                         renderInput={(params) => <TextField {...params} />}
@@ -714,8 +883,9 @@ export const GroupsEditorViewer = (props: Props) => {
                         placeholder="*"
                         size="small"
                         sx={{ width: 'calc(100% - 150px)' }}
+                        value={field.value ?? ''}
                         onChange={(e) => {
-                          field.onChange(parseInt(e.target.value, 10))
+                          field.onChange(parseOptionalInt(e.target.value))
                         }}
                       />
                     </Item>
@@ -737,8 +907,9 @@ export const GroupsEditorViewer = (props: Props) => {
                         type="number"
                         size="small"
                         sx={{ width: 'calc(100% - 150px)' }}
+                        value={field.value ?? ''}
                         onChange={(e) => {
-                          field.onChange(parseInt(e.target.value, 10))
+                          field.onChange(parseOptionalInt(e.target.value))
                         }}
                         slotProps={{
                           input: {
@@ -765,8 +936,9 @@ export const GroupsEditorViewer = (props: Props) => {
                         type="number"
                         size="small"
                         sx={{ width: 'calc(100% - 150px)' }}
+                        value={field.value ?? ''}
                         onChange={(e) => {
-                          field.onChange(parseInt(e.target.value, 10))
+                          field.onChange(parseOptionalInt(e.target.value))
                         }}
                         slotProps={{
                           input: {
@@ -797,8 +969,9 @@ export const GroupsEditorViewer = (props: Props) => {
                         type="number"
                         size="small"
                         sx={{ width: 'calc(100% - 150px)' }}
+                        value={field.value ?? ''}
                         onChange={(e) => {
-                          field.onChange(parseInt(e.target.value, 10))
+                          field.onChange(parseOptionalInt(e.target.value))
                         }}
                       />
                     </Item>
@@ -840,8 +1013,9 @@ export const GroupsEditorViewer = (props: Props) => {
                         type="number"
                         size="small"
                         sx={{ width: 'calc(100% - 150px)' }}
+                        value={field.value ?? ''}
                         onChange={(e) => {
-                          field.onChange(parseInt(e.target.value, 10))
+                          field.onChange(parseOptionalInt(e.target.value))
                         }}
                       />
                     </Item>
@@ -1027,27 +1201,7 @@ export const GroupsEditorViewer = (props: Props) => {
                   fullWidth
                   variant="contained"
                   startIcon={<VerticalAlignTopRounded />}
-                  onClick={() => {
-                    try {
-                      validateGroup()
-                      const values = formIns.getValues()
-                      for (const item of [...prependSeq, ...groupList]) {
-                        if (item.name === values.name) {
-                          throw new Error(
-                            t('profiles.modals.groupsEditor.errors.nameExists'),
-                          )
-                        }
-                      }
-                      // Recheck inside the updater so a same-batch second click cannot duplicate the entry.
-                      setPrependSeq((prev) =>
-                        prev.some((v) => v.name === values.name)
-                          ? prev
-                          : [values, ...prev],
-                      )
-                    } catch (err) {
-                      showNotice.error(err)
-                    }
-                  }}
+                  onClick={() => handleSaveGroup('prepend')}
                 >
                   {t('profiles.modals.groupsEditor.actions.prepend')}
                 </Button>
@@ -1057,27 +1211,7 @@ export const GroupsEditorViewer = (props: Props) => {
                   fullWidth
                   variant="contained"
                   startIcon={<VerticalAlignBottomRounded />}
-                  onClick={() => {
-                    try {
-                      validateGroup()
-                      const values = formIns.getValues()
-                      for (const item of [...appendSeq, ...groupList]) {
-                        if (item.name === values.name) {
-                          throw new Error(
-                            t('profiles.modals.groupsEditor.errors.nameExists'),
-                          )
-                        }
-                      }
-                      // Recheck inside the updater so a same-batch second click cannot duplicate the entry.
-                      setAppendSeq((prev) =>
-                        prev.some((v) => v.name === values.name)
-                          ? prev
-                          : [...prev, values],
-                      )
-                    } catch (err) {
-                      showNotice.error(err)
-                    }
-                  }}
+                  onClick={() => handleSaveGroup('append')}
                 >
                   {t('profiles.modals.groupsEditor.actions.append')}
                 </Button>

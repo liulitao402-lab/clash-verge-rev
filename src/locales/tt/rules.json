@@ -1,5 +1,8 @@
 {
   "page": {
+    "actions": {
+      "addRule": "Add Rule"
+    },
     "provider": {
       "trigger": "Кагыйдә провайдеры",
       "dialogTitle": "Кагыйдә провайдеры",

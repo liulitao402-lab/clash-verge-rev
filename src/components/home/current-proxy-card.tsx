@@ -465,6 +465,7 @@ interface PersistentProxySelectProps
   view: ProxyViewV1
   level: ChainLevel
   sortType: ProxySortType
+  groupOnly?: boolean
   latencyTimeout?: number
   onChange: (groupName: string, proxyName: string, fixed?: string) => void
 }
@@ -539,6 +540,7 @@ const PersistentProxySelect = ({
   view,
   level: { group, current },
   sortType,
+  groupOnly,
   latencyTimeout,
   onChange,
   ...props
@@ -559,20 +561,23 @@ const PersistentProxySelect = ({
 
   const options = useMemo(() => {
     if (typeof delays === 'number') return []
-    const unsorted = group.members.map((memberRef, memberIndex) => {
+    const unsorted = group.members.flatMap((memberRef, memberIndex) => {
       const member = resolveMember(view, memberRef)
-      return {
-        memberIndex,
-        member,
-        value: optionValue(memberIndex, member),
-        name: member.ref.name,
-        disabled: !isInteractableMember(member),
-      }
+      if (groupOnly && member.kind !== 'group') return []
+      return [
+        {
+          memberIndex,
+          member,
+          value: optionValue(memberIndex, member),
+          name: member.ref.name,
+          disabled: !isInteractableMember(member),
+        },
+      ]
     })
     return sortType === 2
       ? unsorted.sort((a, b) => a.name.localeCompare(b.name))
       : sortProxyOptions(unsorted, sortType, delays.of, latencyTimeout)
-  }, [delays, group.members, latencyTimeout, sortType, view])
+  }, [delays, group.members, groupOnly, latencyTimeout, sortType, view])
 
   const handleChange = useCallback(
     (proxyName: string) => onChange(groupName, proxyName, fixed),
@@ -1219,6 +1224,7 @@ export const CurrentProxyCard = () => {
                           ? 'home.components.currentProxy.labels.proxy'
                           : 'home.components.currentProxy.labels.group',
                       )}
+                      groupOnly={level !== leafLevel}
                       view={proxyView!}
                       level={level}
                       sortType={sortType}

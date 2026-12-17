@@ -1,5 +1,8 @@
 {
   "page": {
+    "actions": {
+      "addRule": "Add Rule"
+    },
     "provider": {
       "trigger": "Nhà cung cấp quy tắc",
       "dialogTitle": "Nhà cung cấp quy tắc",

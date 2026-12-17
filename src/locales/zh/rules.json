@@ -1,5 +1,8 @@
 {
   "page": {
+    "actions": {
+      "addRule": "添加规则"
+    },
     "provider": {
       "trigger": "规则集合",
       "dialogTitle": "规则集合",

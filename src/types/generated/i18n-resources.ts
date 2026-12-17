@@ -718,6 +718,9 @@ export interface TranslationResources {
         }
       }
       page: {
+        actions: {
+          addRule: string
+        }
         provider: {
           actions: {
             update: string

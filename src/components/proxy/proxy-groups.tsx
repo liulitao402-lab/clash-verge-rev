@@ -19,11 +19,15 @@ import {
   StickyVirtualList,
   type StickyVirtualListHandle,
 } from '@/components/base'
+import { GroupsEditorViewer } from '@/components/profile/groups-editor-viewer'
 import { useProfiles } from '@/hooks/use-profiles'
 import { useProxySelection } from '@/hooks/use-proxy-selection'
 import { useVerge } from '@/hooks/use-verge'
 import { useProxiesData, useSystemData } from '@/providers/app-data-context'
+import { enhanceProfiles } from '@/services/cmds'
 import delayManager from '@/services/delay'
+import { mutate } from '@/services/mutate'
+import { showNotice } from '@/services/notice-service'
 import {
   isInteractableMember,
   resolveMember,
@@ -88,6 +92,14 @@ interface Props {
   isChainMode?: boolean
   chainConfigItems?: ProxyChainItem[] | null
   onExitChainMode: () => void
+}
+
+interface GroupEditorTarget {
+  groupName: string
+  profileUid: string
+  property: string
+  mergeUid: string
+  proxiesUid: string
 }
 
 function useEmptyRenderList() {
@@ -206,8 +218,9 @@ function ChainProxyGroups(props: {
   mode: string
   chainConfigItems?: ProxyChainItem[] | null
   onExitChainMode: () => void
+  onEditGroup?: (groupName: string) => void
 }) {
-  const { mode, chainConfigItems, onExitChainMode } = props
+  const { mode, chainConfigItems, onExitChainMode, onEditGroup } = props
   const { proxyView } = useProxiesData()
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null)
 
@@ -385,13 +398,17 @@ function ChainProxyGroups(props: {
         onLocation={handleLocation}
         onGroupSelect={setSelectedGroup}
         onScrollToTop={scrollToTop}
+        onEditGroup={onEditGroup}
       />
     </Suspense>
   )
 }
 
-function NormalProxyGroups(props: { mode: string }) {
-  const { mode } = props
+function NormalProxyGroups(props: {
+  mode: string
+  onEditGroup?: (groupName: string) => void
+}) {
+  const { mode, onEditGroup } = props
   const stickyListRef = useRef<StickyVirtualListHandle>(null)
   const {
     verge,
@@ -614,11 +631,13 @@ function NormalProxyGroups(props: { mode: string }) {
         onHeadState={stickyed ? onStickyHeadState : onHeadState}
         onChangeProxy={handleChangeProxy}
         onGroupToggle={handleGroupToggle}
+        onEditGroup={onEditGroup}
       />
     ),
     [
       handleChangeProxy,
       handleCheckAll,
+      onEditGroup,
       onHeadState,
       handleLocation,
       handleGroupToggle,
@@ -677,6 +696,7 @@ export const ProxyGroups = (props: Props) => {
   const { profiles, isLoading: isProfilesLoading } = useProfiles()
   const { isProxyViewPending } = useProxiesData()
   const { isRunningModePending } = useSystemData()
+  const [groupEditor, setGroupEditor] = useState<GroupEditorTarget | null>(null)
 
   const listState = resolveProxyListState({
     mode,
@@ -686,6 +706,45 @@ export const ProxyGroups = (props: Props) => {
     isRunningModePending,
   })
 
+  const currentProfile = profiles?.items?.find(
+    (item) => item.uid === profiles.current,
+  )
+  const profileUid = currentProfile?.uid ?? ''
+  const groupsProperty = currentProfile?.option?.groups ?? ''
+  const mergeUid = currentProfile?.option?.merge ?? ''
+  const proxiesUid = currentProfile?.option?.proxies ?? ''
+  const canEditGroups = Boolean(profileUid && groupsProperty)
+
+  const onEditGroup = useCallback(
+    (groupName: string) => {
+      if (!profileUid || !groupsProperty) return
+      setGroupEditor({
+        groupName,
+        profileUid,
+        property: groupsProperty,
+        mergeUid,
+        proxiesUid,
+      })
+    },
+    [groupsProperty, mergeUid, profileUid, proxiesUid],
+  )
+
+  const handleGroupEditorSave = useCallback(
+    async (prev?: string, curr?: string) => {
+      if (prev === curr) return
+      try {
+        const result = await mutate(() => enhanceProfiles(), {
+          id: 'enhance-profiles',
+          errorNotice: false,
+        })
+        if (!(result.ok && result.value === true)) return
+      } catch (error) {
+        showNotice.error(error)
+      }
+    },
+    [],
+  )
+
   switch (listState.kind) {
     case 'direct':
       return <BaseEmpty textKey="proxies.page.messages.directMode" />
@@ -694,14 +753,34 @@ export const ProxyGroups = (props: Props) => {
     case 'empty':
       return <ProxyEmptyState reason={listState.reason} />
     case 'render':
-      return isChainMode ? (
-        <ChainProxyGroups
-          mode={mode}
-          chainConfigItems={chainConfigItems}
-          onExitChainMode={onExitChainMode}
-        />
-      ) : (
-        <NormalProxyGroups mode={mode} />
+      return (
+        <>
+          {isChainMode ? (
+            <ChainProxyGroups
+              mode={mode}
+              chainConfigItems={chainConfigItems}
+              onExitChainMode={onExitChainMode}
+              onEditGroup={canEditGroups ? onEditGroup : undefined}
+            />
+          ) : (
+            <NormalProxyGroups
+              mode={mode}
+              onEditGroup={canEditGroups ? onEditGroup : undefined}
+            />
+          )}
+          {groupEditor && (
+            <GroupsEditorViewer
+              profileUid={groupEditor.profileUid}
+              mergeUid={groupEditor.mergeUid}
+              proxiesUid={groupEditor.proxiesUid}
+              property={groupEditor.property}
+              initialGroupName={groupEditor.groupName}
+              open={true}
+              onSave={handleGroupEditorSave}
+              onClose={() => setGroupEditor(null)}
+            />
+          )}
+        </>
       )
   }
 }
