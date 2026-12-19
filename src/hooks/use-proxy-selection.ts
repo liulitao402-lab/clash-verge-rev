@@ -11,17 +11,17 @@ interface ProxySelectionOptions {
 interface ProxyChangeRequest {
   groupName: string
   proxyName: string
-  fixed?: string
+  unfix?: boolean
 }
 
 export const useProxySelection = (options: ProxySelectionOptions = {}) => {
   const { onError } = options
 
   const executeChange = useCallback(
-    async ({ groupName, proxyName, fixed }: ProxyChangeRequest) => {
+    async ({ groupName, proxyName, unfix }: ProxyChangeRequest) => {
       try {
         await mutate(
-          () => switchProxyNode(groupName, proxyName, fixed === proxyName),
+          () => switchProxyNode(groupName, proxyName, unfix === true),
           {
             id: `select-proxy-node:${groupName}`,
             errorNotice: isChainNodeName(proxyName) ? undefined : false,
@@ -43,11 +43,18 @@ export const useProxySelection = (options: ProxySelectionOptions = {}) => {
       void executeChange({
         groupName,
         proxyName,
-        fixed,
+        unfix: fixed === proxyName,
       })
     },
     [executeChange],
   )
 
-  return { select }
+  const unfix = useCallback(
+    (groupName: string) => {
+      void executeChange({ groupName, proxyName: '', unfix: true })
+    },
+    [executeChange],
+  )
+
+  return { select, unfix }
 }
