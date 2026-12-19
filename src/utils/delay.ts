@@ -56,3 +56,24 @@ export const compareByDelay = (
   if (aState !== 'measured') return 0
   return a - b
 }
+
+export const selectLowestDelay = <T>(
+  items: readonly T[],
+  delayOf: (item: T) => number,
+  timeout: number = DEFAULT_DELAY_TIMEOUT,
+): T | undefined => {
+  let lowest: T | undefined
+  let lowestDelay = Infinity
+  const effectiveTimeout = timeout > 0 ? timeout : DEFAULT_DELAY_TIMEOUT
+
+  for (const item of items) {
+    const delay = delayOf(item)
+    if (classifyDelay(delay, effectiveTimeout) !== 'measured') continue
+    if (delay < lowestDelay) {
+      lowest = item
+      lowestDelay = delay
+    }
+  }
+
+  return lowest
+}

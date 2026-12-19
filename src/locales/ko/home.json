@@ -91,7 +91,8 @@
     "currentProxy": {
       "title": "현재 노드",
       "actions": {
-        "refreshDelay": "지연 확인"
+        "refreshDelay": "지연 확인",
+        "switchNode": "노드 전환"
       },
       "labels": {
         "globalMode": "전역 모드",
