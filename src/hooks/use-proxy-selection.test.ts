@@ -33,3 +33,14 @@ it('requests independent group selections while another group is pending', async
   expect(switchProxyNode).toHaveBeenCalledTimes(2)
   finishFirst()
 })
+
+it('unfixes a group without selecting a proxy', async () => {
+  vi.mocked(switchProxyNode).mockClear()
+  vi.mocked(switchProxyNode).mockResolvedValue(null)
+
+  useProxySelection().unfix('Group C')
+
+  await vi.waitFor(() =>
+    expect(switchProxyNode).toHaveBeenCalledWith('Group C', '', true),
+  )
+})

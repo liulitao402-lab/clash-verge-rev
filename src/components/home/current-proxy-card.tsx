@@ -132,7 +132,7 @@ interface RuleEntry {
 }
 
 interface ChainLevel {
-  group: Pick<ProxyGroupView, 'name' | 'members' | 'fixed'>
+  group: Pick<ProxyGroupView, 'name' | 'members' | 'fixed' | 'type'>
   current?: InteractableProxyMemberOccurrence
 }
 
@@ -718,7 +718,7 @@ export const CurrentProxyCard = () => {
     },
     [refreshProxy],
   )
-  const { select } = useProxySelection({ onError: onSelectionError })
+  const { select, unfix } = useProxySelection({ onError: onSelectionError })
 
   const mode = clashConfig?.mode?.toLowerCase() || 'rule'
   const isGlobalMode = mode === 'global'
@@ -816,7 +816,7 @@ export const CurrentProxyCard = () => {
       return node
         ? [
             {
-              group: { name: 'DIRECT', members: [] },
+              group: { name: 'DIRECT', members: [], type: 'Selector' },
               current: {
                 memberIndex: 0,
                 member: {
@@ -888,9 +888,21 @@ export const CurrentProxyCard = () => {
   }, [defaultLatencyTimeout, leafDelays, leafLevel, proxyView])
 
   const handleSwitchFastest = useCallback(() => {
-    if (!leafLevel || !fastestMember) return
-    select(leafLevel.group.name, fastestMember.ref.name, leafLevel.group.fixed)
-  }, [fastestMember, leafLevel, select])
+    if (!leafLevel) return
+    const { group } = leafLevel
+    if (group.type === 'Selector') {
+      if (!fastestMember) return
+      select(group.name, fastestMember.ref.name, group.fixed)
+      return
+    }
+    // Picking here would pin the group; clearing its fixed node lets it reuse
+    // the delays it already has.
+    unfix(group.name)
+  }, [fastestMember, leafLevel, select, unfix])
+
+  const canSwitchNode =
+    !!fastestMember ||
+    (leafLevel?.group.type !== 'Selector' && !!leafLevel?.group.members.length)
 
   const signalInfo =
     currentProxy && selectedGroupName
@@ -1066,7 +1078,7 @@ export const CurrentProxyCard = () => {
                 size="small"
                 color="inherit"
                 onClick={handleSwitchFastest}
-                disabled={isDirectMode || !fastestMember}
+                disabled={isDirectMode || !canSwitchNode}
                 aria-label={t(
                   'home.components.currentProxy.actions.switchNode',
                 )}
