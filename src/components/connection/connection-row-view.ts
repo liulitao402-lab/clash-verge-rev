@@ -83,6 +83,18 @@ export const getConnectionTypeLabel = (connection: IConnectionsItem) => {
 export const getConnectionStartTime = (connection: IConnectionsItem) =>
   Date.parse(connection.start || '') || 0
 
+export const getConnectionSearchFields = (connection: IConnectionsItem) =>
+  [
+    getConnectionHost(connection),
+    getConnectionDestination(connection),
+    getConnectionSource(connection),
+    getConnectionProcess(connection),
+    formatConnectionChains(connection.chains),
+    ...connection.chains,
+    getConnectionRule(connection),
+    getConnectionTypeLabel(connection),
+  ].filter(Boolean)
+
 export const createConnectionRowView = (connection: IConnectionsItem) => {
   const uploadSpeed = connection.curUpload ?? 0
   const downloadSpeed = connection.curDownload ?? 0

@@ -33,6 +33,10 @@ import {
 import { VisibleConnectionRowItem } from '@/components/connection/connection-row-item'
 import { getConnectionStartTime } from '@/components/connection/connection-row-view'
 import type { ConnectionRuleKind } from '@/components/connection/connection-rule'
+import {
+  buildConnectionSearchMatchers,
+  connectionMatchesSearch,
+} from '@/components/connection/connection-search'
 import { ConnectionTable } from '@/components/connection/connection-table'
 import { useConnectionData } from '@/hooks/use-connection-data'
 import { useConnectionSetting } from '@/hooks/use-connection-setting'
@@ -87,7 +91,11 @@ const ConnectionsPage = () => {
   const { t } = useTranslation()
   const pageVisible = useVisibility()
   const { searchState, match, onSearch } = usePageSearch('connections')
-  const hasSearch = searchState.text.length > 0
+  const hasSearch = searchState.text.trim().length > 0
+  const searchMatchers = useMemo(
+    () => buildConnectionSearchMatchers(searchState, match),
+    [match, searchState],
+  )
   const [curOrderOpt, setCurOrderOpt] = useState<OrderKey>('default')
   const [networkFilter, setNetworkFilter] =
     useState<NetworkFilter>(savedNetworkFilter)
@@ -122,15 +130,9 @@ const ConnectionsPage = () => {
     if (!hasSearch && !hasFilter) return orderFunc([...selectedConnections])
 
     const matchConns = selectedConnections.filter((conn) => {
-      const { host, destinationIP, process, network } = conn.metadata
+      const { network } = conn.metadata
       if (networkFilter !== 'all' && network !== networkFilter) return false
-      return (
-        !hasSearch ||
-        match(host || '') ||
-        match(destinationIP || '') ||
-        match(process || '') ||
-        conn.chains.some(match)
-      )
+      return connectionMatchesSearch(conn, searchMatchers)
     })
 
     return orderFunc ? orderFunc(matchConns) : matchConns
@@ -140,7 +142,7 @@ const ConnectionsPage = () => {
     hasSearch,
     hasFilter,
     networkFilter,
-    match,
+    searchMatchers,
     curOrderOpt,
   ])
 
