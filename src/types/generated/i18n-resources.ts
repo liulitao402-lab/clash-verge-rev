@@ -103,6 +103,7 @@ export interface TranslationResources {
         currentProxy: {
           actions: {
             refreshDelay: string
+            switchNode: string
           }
           labels: {
             defaultRoute: string

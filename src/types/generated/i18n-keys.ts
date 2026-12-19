@@ -112,6 +112,7 @@ export const translationKeys = [
   'home.components.ipInfo.errors.noServices',
   'home.components.currentProxy.title',
   'home.components.currentProxy.actions.refreshDelay',
+  'home.components.currentProxy.actions.switchNode',
   'home.components.currentProxy.labels.globalMode',
   'home.components.currentProxy.labels.directMode',
   'home.components.currentProxy.labels.group',

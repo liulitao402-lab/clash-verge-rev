@@ -91,7 +91,8 @@
     "currentProxy": {
       "title": "Current Node",
       "actions": {
-        "refreshDelay": "Задержканы тикшерү"
+        "refreshDelay": "Задержканы тикшерү",
+        "switchNode": "Төенне алыштыру"
       },
       "labels": {
         "globalMode": "Глобаль режим",

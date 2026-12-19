@@ -91,7 +91,8 @@
     "currentProxy": {
       "title": "目前節點",
       "actions": {
-        "refreshDelay": "延遲測試"
+        "refreshDelay": "延遲測試",
+        "switchNode": "節點切換"
       },
       "labels": {
         "globalMode": "全域模式",

@@ -91,7 +91,8 @@
     "currentProxy": {
       "title": "Current Node",
       "actions": {
-        "refreshDelay": "Delay check"
+        "refreshDelay": "Delay check",
+        "switchNode": "Switch node"
       },
       "labels": {
         "globalMode": "Global Mode",

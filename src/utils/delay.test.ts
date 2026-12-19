@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'vitest'
 
-import { classifyDelay, compareByDelay, DEFAULT_DELAY_TIMEOUT } from './delay'
+import {
+  classifyDelay,
+  compareByDelay,
+  DEFAULT_DELAY_TIMEOUT,
+  selectLowestDelay,
+} from './delay'
 
 describe('delay semantics', () => {
   test('classifies measurements and core sentinel values', () => {
@@ -42,5 +47,14 @@ describe('delay semantics', () => {
         ).toBe(0)
       }
     }
+  })
+
+  test('selects the lowest measured delay and ignores unusable values', () => {
+    const items = [-1, -2, 0, 1e5 + 1, 300, 120, 120, 8000]
+
+    expect(selectLowestDelay(items, (delay) => delay)).toBe(120)
+    expect(selectLowestDelay([3000, 0], (delay) => delay, 2000)).toBeUndefined()
+    expect(selectLowestDelay([80, 3000], (delay) => delay, 2000)).toBe(80)
+    expect(selectLowestDelay([3000], (delay) => delay, 0)).toBe(3000)
   })
 })

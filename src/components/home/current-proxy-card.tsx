@@ -11,6 +11,7 @@ import {
   SignalWifi1Bar as SignalWeak,
   SortByAlphaRounded,
   SortRounded,
+  SwapHorizRounded,
 } from '@mui/icons-material'
 import {
   Box,
@@ -69,7 +70,11 @@ import {
   type ResolvedProxyMember,
 } from '@/types/proxy-view'
 import { debugLog } from '@/utils/debug'
-import { compareByDelay, DEFAULT_DELAY_TIMEOUT } from '@/utils/delay'
+import {
+  compareByDelay,
+  DEFAULT_DELAY_TIMEOUT,
+  selectLowestDelay,
+} from '@/utils/delay'
 
 const STORAGE_KEY_GROUP = 'clash-verge-selected-proxy-group'
 const STORAGE_KEY_SORT_TYPE = 'clash-verge-proxy-sort-type'
@@ -855,11 +860,37 @@ export const CurrentProxyCard = () => {
   const currentProxy = currentMember ? memberDetails(currentMember) : undefined
   const selectedProxyName = currentMember?.ref.name ?? ''
 
-  const currentDelay = useGroupDelays(
-    leafGroupName,
-    currentMember,
-    false,
-  ) as number
+  const leafDelays = useGroupDelays(leafGroupName, currentMember, true)
+  const currentDelay =
+    typeof leafDelays === 'number'
+      ? leafDelays
+      : currentMember
+        ? leafDelays.of(currentMember)
+        : -1
+
+  const fastestMember = useMemo(() => {
+    if (typeof leafDelays === 'number' || !proxyView || !leafLevel) {
+      return undefined
+    }
+    const candidates = leafLevel.group.members.flatMap((memberRef) => {
+      const member = resolveMember(proxyView, memberRef)
+      return isInteractableMember(member) &&
+        member.ref.name !== 'DIRECT' &&
+        member.ref.name !== 'REJECT'
+        ? [member]
+        : []
+    })
+    return selectLowestDelay(
+      candidates,
+      leafDelays.of,
+      defaultLatencyTimeout ?? undefined,
+    )
+  }, [defaultLatencyTimeout, leafDelays, leafLevel, proxyView])
+
+  const handleSwitchFastest = useCallback(() => {
+    if (!leafLevel || !fastestMember) return
+    select(leafLevel.group.name, fastestMember.ref.name, leafLevel.group.fixed)
+  }, [fastestMember, leafLevel, select])
 
   const signalInfo =
     currentProxy && selectedGroupName
@@ -1029,6 +1060,21 @@ export const CurrentProxyCard = () => {
       iconColor={currentProxy ? 'primary' : undefined}
       action={
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Tooltip title={t('home.components.currentProxy.actions.switchNode')}>
+            <span>
+              <IconButton
+                size="small"
+                color="inherit"
+                onClick={handleSwitchFastest}
+                disabled={isDirectMode || !fastestMember}
+                aria-label={t(
+                  'home.components.currentProxy.actions.switchNode',
+                )}
+              >
+                <SwapHorizRounded />
+              </IconButton>
+            </span>
+          </Tooltip>
           <Tooltip
             title={t('home.components.currentProxy.actions.refreshDelay')}
           >

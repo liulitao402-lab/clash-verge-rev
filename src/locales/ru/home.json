@@ -91,7 +91,8 @@
     "currentProxy": {
       "title": "Текущий прокси",
       "actions": {
-        "refreshDelay": "Проверить задержку"
+        "refreshDelay": "Проверить задержку",
+        "switchNode": "Сменить узел"
       },
       "labels": {
         "globalMode": "Глобальный режим",
