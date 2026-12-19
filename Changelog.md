@@ -18,7 +18,7 @@
      - platform entries sit under their platform heading (bold, emoji
        prefixed, ordered Windows/macOS/Linux, combined for pairs like
        macOS/Linux) at the end of their section;
-       scripts-workflow/group_platforms.sh regroups, --check verifies
+       scripts/release/group-platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
 ## v2.6.1
@@ -28,6 +28,7 @@
 
 - 修复首页「当前节点」的代理组下拉框混入节点选项，现仅展示代理组
 - 修复编辑代理组回填后「引入代理」等字段未显示已选值
+- 修复扩展脚本计算的监听端口可能导致配置校验失败
 
 </details>
 
@@ -35,6 +36,8 @@
 <summary><strong> ✨ 新增功能 </strong></summary>
 
 - 新增首页「当前节点」节点切换按钮，按已测延迟快速切换到当前代理组最低延迟节点
+- 新增按订阅和代理组保存的代理链，可像普通节点一样切换并直接替换链中节点
+- 新增「代理链概览」，可查看已启用的分组、全部断开或清理未使用的代理链
 - 新增「连接」页按链路中的代理组名或节点名搜索连接
 - 新增「编辑代理组」双击右侧代理组回填配置，支持直接修改已保存或订阅自带的代理组
 - 新增从「代理」页代理组标题直接打开编辑窗口，并自动回填该代理组配置
@@ -45,6 +48,9 @@
 <details>
 <summary><strong> 🚀 优化改进 </strong></summary>
 
+- 优化「链式代理」风险提示，已有代理链连接时再次进入不再弹窗
+- 优化代理链，断开后自动移除运行配置中的对应节点，保留已保存的链路
 - 优化「连接」页表格排序：切换页面或重启后保留排序列和方向
+- 优化安装包体积：不再内置 Mihomo Alpha 内核，首次切换时提示下载并显示进度
 
 </details>
