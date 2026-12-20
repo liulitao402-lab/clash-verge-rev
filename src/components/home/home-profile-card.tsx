@@ -3,6 +3,7 @@ import {
   DnsOutlined,
   EventOutlined,
   LaunchOutlined,
+  RefreshRounded,
   SpeedOutlined,
   StorageOutlined,
   UpdateOutlined,
@@ -10,9 +11,11 @@ import {
 import {
   Box,
   Button,
+  IconButton,
   LinearProgress,
   Link,
   Stack,
+  Tooltip,
   Typography,
   alpha,
   keyframes,
@@ -350,17 +353,33 @@ export const HomeProfileCard = ({
     if (!current) return null
 
     return (
-      <Button
-        variant="outlined"
-        size="small"
-        onClick={goToProfiles}
-        endIcon={<StorageOutlined fontSize="small" />}
-        sx={{ borderRadius: 1.5 }}
-      >
-        {t('layout.components.navigation.tabs.profiles')}
-      </Button>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        {current.url && (
+          <Tooltip title={t('shared.actions.refresh')}>
+            <span>
+              <IconButton
+                size="small"
+                aria-label={t('shared.actions.refresh')}
+                loading={updating}
+                onClick={onUpdateProfile}
+              >
+                <RefreshRounded fontSize="small" />
+              </IconButton>
+            </span>
+          </Tooltip>
+        )}
+        <Button
+          variant="outlined"
+          size="small"
+          onClick={goToProfiles}
+          endIcon={<StorageOutlined fontSize="small" />}
+          sx={{ borderRadius: 1.5 }}
+        >
+          {t('layout.components.navigation.tabs.profiles')}
+        </Button>
+      </Box>
     )
-  }, [current, goToProfiles, t])
+  }, [current, goToProfiles, onUpdateProfile, t, updating])
 
   return (
     <EnhancedCard
