@@ -51,6 +51,11 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import {
+  getSwitchCandidates,
+  SELECTABLE_GROUP_TYPES,
+  shouldUnfixAutomaticGroup,
+} from '@/components/home/current-proxy-auto-switch'
+import {
   getFavoriteNodeNames,
   removeFavoriteNode,
   toggleFavoriteNode,
@@ -151,8 +156,6 @@ interface ChainLevel {
   group: Pick<ProxyGroupView, 'name' | 'members' | 'fixed' | 'type'>
   current?: InteractableProxyMemberOccurrence
 }
-
-const SELECTABLE_GROUP_TYPES = ['Selector', 'URLTest', 'Fallback']
 
 const ENTRY_SELECT = 'entry'
 const FAVORITE_SELECT = 'favorite'
@@ -984,6 +987,7 @@ export const CurrentProxyCard = () => {
   const currentMember = leafLevel?.current?.member
   const currentProxy = currentMember ? memberDetails(currentMember) : undefined
   const selectedProxyName = currentMember?.ref.name ?? ''
+  const hasCurrentMember = !!currentMember
 
   const leafDelays = useGroupDelays(leafGroupName, currentMember, true)
   const currentDelay =
@@ -1057,16 +1061,8 @@ export const CurrentProxyCard = () => {
     if (typeof leafDelays === 'number' || !proxyView || !leafLevel) {
       return undefined
     }
-    const candidates = leafLevel.group.members.flatMap((memberRef) => {
-      const member = resolveMember(proxyView, memberRef)
-      return isInteractableMember(member) &&
-        member.ref.name !== 'DIRECT' &&
-        member.ref.name !== 'REJECT'
-        ? [member]
-        : []
-    })
     return selectLowestDelay(
-      candidates,
+      getSwitchCandidates(proxyView, leafLevel.group),
       leafDelays.of,
       defaultLatencyTimeout ?? undefined,
     )
@@ -1098,28 +1094,58 @@ export const CurrentProxyCard = () => {
           color: 'text.secondary',
         }
 
+  const canApplyAutoSwitch = useEffectEvent(
+    (groupName: string, proxyName: string) =>
+      autoDelayEnabled &&
+      !isDirectMode &&
+      leafGroupName === groupName &&
+      selectedProxyName === proxyName,
+  )
+
   const checkCurrentProxyDelay = useEffectEvent(async () => {
     if (autoCheckInProgressRef.current) return
     if (isDirectMode) return
 
+    const group = leafLevel?.group
     const groupName = leafGroupName
     const proxyName = selectedProxyName
-    const proxyMember = currentMember
 
-    if (!groupName || !proxyMember) return
+    if (!proxyView || !group || !groupName || !proxyName) return
 
     autoCheckInProgressRef.current = true
 
     const timeout = verge?.default_latency_timeout || 10000
 
     try {
+      const candidates = getSwitchCandidates(proxyView, group)
+      if (candidates.length === 0) return
+
       debugLog(
-        `[CurrentProxyCard] 自动检测当前节点延迟，组: ${groupName}, 节点: ${proxyName}`,
+        `[CurrentProxyCard] 自动检测代理组延迟，组: ${groupName}, 候选节点: ${candidates.length}`,
       )
-      await delayManager.checkDelay(proxyMember, groupName, timeout)
+      await delayManager.checkListDelay(candidates, groupName, timeout)
+
+      if (!canApplyAutoSwitch(groupName, proxyName)) return
+
+      if (
+        !shouldUnfixAutomaticGroup(
+          group,
+          proxyName,
+          candidates,
+          (member) => delayManager.getDelayFix(member, groupName),
+          timeout,
+        )
+      ) {
+        return
+      }
+
+      debugLog(
+        `[CurrentProxyCard] 自动切换代理节点，组: ${groupName}, 当前节点: ${proxyName}`,
+      )
+      unfix(groupName)
     } catch (error) {
       console.error(
-        `[CurrentProxyCard] 自动检测当前节点延迟失败，组: ${groupName}, 节点: ${proxyName}`,
+        `[CurrentProxyCard] 自动检测代理组延迟失败，组: ${groupName}`,
         error,
       )
     } finally {
@@ -1131,7 +1157,7 @@ export const CurrentProxyCard = () => {
   useEffect(() => {
     if (isDirectMode) return
     if (!autoDelayEnabled) return
-    if (!leafGroupName || !selectedProxyName) return
+    if (!leafGroupName || !hasCurrentMember) return
 
     let disposed = false
     let intervalTimer: ReturnType<typeof setTimeout> | null = null
@@ -1157,10 +1183,10 @@ export const CurrentProxyCard = () => {
     }
   }, [
     autoDelayIntervalMs,
+    autoDelayEnabled,
+    hasCurrentMember,
     isDirectMode,
     leafGroupName,
-    selectedProxyName,
-    autoDelayEnabled,
   ])
 
   const handleSortTypeChange = useCallback(() => {
@@ -1182,10 +1208,7 @@ export const CurrentProxyCard = () => {
 
     const timeout = verge?.default_latency_timeout || 10000
 
-    const interactable = delayLevel.group.members
-      .map((member) => resolveMember(proxyView, member))
-      .filter(isInteractableMember)
-      .filter(({ ref }) => ref.name !== 'DIRECT' && ref.name !== 'REJECT')
+    const interactable = getSwitchCandidates(proxyView, delayLevel.group)
 
     if (interactable.length > 0) {
       const url = delayManager.getUrl(groupName)

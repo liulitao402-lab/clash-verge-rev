@@ -430,7 +430,7 @@
         "autoCloseConnections": "Chấm dứt các kết nối đã thiết lập khi thay đổi lựa chọn nhóm proxy hoặc chế độ proxy",
         "autoSwitchSelectorGroup": "Ở chế độ quy tắc, khi chọn một node thuộc nhóm mà lưu lượng theo quy tắc không đi qua, nhóm Select đầu tiên chứa node đó cũng sẽ được chuyển sang nhóm ấy",
         "enableBuiltinEnhanced": "Xử lý tương thích cho tệp cấu hình",
-        "autoDelayDetection": "Định kỳ kiểm tra độ trễ của node hiện tại ở chế độ nền",
+        "autoDelayDetection": "Định kỳ kiểm tra độ trễ của nhóm proxy hiện tại ở chế độ nền",
         "defaultLatencyTest": "Chỉ dùng để kiểm tra yêu cầu của HTTP client, không ảnh hưởng tới tệp cấu hình"
       },
       "options": {

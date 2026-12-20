@@ -430,7 +430,7 @@
         "autoCloseConnections": "Hentikan koneksi yang sudah ada saat pemilihan grup proksi atau mode proksi berubah",
         "autoSwitchSelectorGroup": "Dalam mode aturan, memilih node di grup yang tidak dilalui lalu lintas aturan juga mengalihkan grup select pertama yang memuatnya ke grup tersebut",
         "enableBuiltinEnhanced": "Penanganan kompatibilitas untuk file konfigurasi",
-        "autoDelayDetection": "Secara berkala menguji latensi node saat ini di latar belakang",
+        "autoDelayDetection": "Secara berkala menguji latensi grup proxy saat ini di latar belakang",
         "defaultLatencyTest": "Digunakan hanya untuk pengujian permintaan klien HTTP dan tidak akan mempengaruhi file konfigurasi"
       },
       "options": {
