@@ -92,7 +92,9 @@
       "title": "目前節點",
       "actions": {
         "refreshDelay": "延遲測試",
-        "switchNode": "節點切換"
+        "switchNode": "節點切換",
+        "favoriteNode": "收藏目前節點",
+        "unfavoriteNode": "取消收藏"
       },
       "labels": {
         "globalMode": "全域模式",
@@ -102,7 +104,14 @@
         "ruleTarget": "規則入口",
         "defaultRoute": "預設",
         "ruleCount": "{{count}} 條規則",
-        "noActiveNode": "暫無作用中的代理節點"
+        "noActiveNode": "暫無作用中的代理節點",
+        "favoriteNode": "收藏節點"
+      },
+      "placeholders": {
+        "search": "搜尋",
+        "noMatches": "沒有符合項目",
+        "noFavorites": "暫無收藏",
+        "selectFavorite": "選擇收藏節點"
       },
       "status": {
         "testing": "測試中",

@@ -92,7 +92,9 @@
       "title": "現在のノード",
       "actions": {
         "refreshDelay": "遅延テスト",
-        "switchNode": "ノード切替"
+        "switchNode": "ノード切替",
+        "favoriteNode": "現在のノードをお気に入りに追加",
+        "unfavoriteNode": "お気に入りから削除"
       },
       "labels": {
         "globalMode": "グローバルモード",
@@ -102,7 +104,14 @@
         "ruleTarget": "ルールの宛先",
         "defaultRoute": "デフォルト",
         "ruleCount": "{{count}} 件のルール",
-        "noActiveNode": "アクティブなプロキシノードがありません。"
+        "noActiveNode": "アクティブなプロキシノードがありません。",
+        "favoriteNode": "お気に入りノード"
+      },
+      "placeholders": {
+        "search": "検索",
+        "noMatches": "一致する項目がありません",
+        "noFavorites": "お気に入りはありません",
+        "selectFavorite": "お気に入りノードを選択"
       },
       "status": {
         "testing": "テスト中",

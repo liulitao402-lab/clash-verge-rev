@@ -92,7 +92,9 @@
       "title": "Текущий прокси",
       "actions": {
         "refreshDelay": "Проверить задержку",
-        "switchNode": "Сменить узел"
+        "switchNode": "Сменить узел",
+        "favoriteNode": "Добавить текущий узел в избранное",
+        "unfavoriteNode": "Удалить из избранного"
       },
       "labels": {
         "globalMode": "Глобальный режим",
@@ -102,7 +104,14 @@
         "ruleTarget": "Цель правил",
         "defaultRoute": "По умолчанию",
         "ruleCount": "Правил: {{count}}",
-        "noActiveNode": "Нет активного прокси"
+        "noActiveNode": "Нет активного прокси",
+        "favoriteNode": "Избранный узел"
+      },
+      "placeholders": {
+        "search": "Поиск",
+        "noMatches": "Нет совпадений",
+        "noFavorites": "Нет избранных",
+        "selectFavorite": "Выбрать избранный узел"
       },
       "status": {
         "testing": "Проверка",

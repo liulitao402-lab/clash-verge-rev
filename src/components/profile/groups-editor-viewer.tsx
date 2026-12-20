@@ -51,6 +51,10 @@ import {
   type GroupedVirtualItem,
   GroupedVirtualList,
 } from './grouped-virtual-list'
+import {
+  isSelectAllShortcut,
+  mergeSelectedOptions,
+} from './groups-editor-selection'
 
 interface Props {
   proxiesUid: string
@@ -806,6 +810,29 @@ export const GroupsEditorViewer = (props: Props) => {
                         options={proxyPolicyList}
                         value={field.value ?? []}
                         disableCloseOnSelect
+                        onKeyDown={(event) => {
+                          if (
+                            !isSelectAllShortcut({
+                              key: event.key,
+                              metaKey: event.metaKey,
+                              ctrlKey: event.ctrlKey,
+                              altKey: event.altKey,
+                              shiftKey: event.shiftKey,
+                              isComposing: event.nativeEvent.isComposing,
+                            })
+                          ) {
+                            return
+                          }
+                          event.preventDefault()
+                          event.stopPropagation()
+                          event.defaultMuiPrevented = true
+                          field.onChange(
+                            mergeSelectedOptions(
+                              field.value ?? [],
+                              proxyPolicyList,
+                            ),
+                          )
+                        }}
                         onChange={(_, value) => value && field.onChange(value)}
                         renderInput={(params) => <TextField {...params} />}
                         renderOption={(props, option) => {

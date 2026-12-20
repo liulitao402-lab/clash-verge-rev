@@ -92,7 +92,9 @@
       "title": "Current Node",
       "actions": {
         "refreshDelay": "Задержканы тикшерү",
-        "switchNode": "Төенне алыштыру"
+        "switchNode": "Төенне алыштыру",
+        "favoriteNode": "Агымдагы төенне сайланмаларга өстәү",
+        "unfavoriteNode": "Сайланмалардан алу"
       },
       "labels": {
         "globalMode": "Глобаль режим",
@@ -102,7 +104,14 @@
         "ruleTarget": "Rule Target",
         "defaultRoute": "Default",
         "ruleCount": "{{count}} rules",
-        "noActiveNode": "No active proxy node"
+        "noActiveNode": "No active proxy node",
+        "favoriteNode": "Сайланма төен"
+      },
+      "placeholders": {
+        "search": "Эзләү",
+        "noMatches": "Туры килү юк",
+        "noFavorites": "Сайланмалар юк",
+        "selectFavorite": "Сайланма төенне сайлау"
       },
       "status": {
         "testing": "Тикшерелә",

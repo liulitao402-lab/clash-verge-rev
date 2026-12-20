@@ -92,7 +92,9 @@
       "title": "Geçerli Düğüm",
       "actions": {
         "refreshDelay": "Gecikme kontrolü",
-        "switchNode": "Düğümü değiştir"
+        "switchNode": "Düğümü değiştir",
+        "favoriteNode": "Geçerli düğümü favorilere ekle",
+        "unfavoriteNode": "Favorilerden kaldır"
       },
       "labels": {
         "globalMode": "Küresel Mod",
@@ -102,7 +104,14 @@
         "ruleTarget": "Kural Hedefi",
         "defaultRoute": "Varsayılan",
         "ruleCount": "{{count}} kural",
-        "noActiveNode": "Aktif vekil düğümü yok"
+        "noActiveNode": "Aktif vekil düğümü yok",
+        "favoriteNode": "Favori Düğüm"
+      },
+      "placeholders": {
+        "search": "Ara",
+        "noMatches": "Eşleşme yok",
+        "noFavorites": "Favori yok",
+        "selectFavorite": "Favori düğüm seç"
       },
       "status": {
         "testing": "Test ediliyor",

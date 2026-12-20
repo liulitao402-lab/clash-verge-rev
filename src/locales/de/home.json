@@ -92,7 +92,9 @@
       "title": "Aktueller Knoten",
       "actions": {
         "refreshDelay": "Latenztest",
-        "switchNode": "Knoten wechseln"
+        "switchNode": "Knoten wechseln",
+        "favoriteNode": "Aktuellen Knoten zu Favoriten hinzufügen",
+        "unfavoriteNode": "Aus Favoriten entfernen"
       },
       "labels": {
         "globalMode": "Globaler Modus",
@@ -102,7 +104,14 @@
         "ruleTarget": "Regelziel",
         "defaultRoute": "Standard",
         "ruleCount": "{{count}} Regeln",
-        "noActiveNode": "Kein aktiver Proxy-Knoten"
+        "noActiveNode": "Kein aktiver Proxy-Knoten",
+        "favoriteNode": "Favorit"
+      },
+      "placeholders": {
+        "search": "Suchen",
+        "noMatches": "Keine Treffer",
+        "noFavorites": "Keine Favoriten",
+        "selectFavorite": "Favorit auswählen"
       },
       "status": {
         "testing": "Wird getestet",

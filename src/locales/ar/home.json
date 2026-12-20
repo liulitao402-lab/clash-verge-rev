@@ -92,7 +92,9 @@
       "title": "Current Node",
       "actions": {
         "refreshDelay": "فحص التأخير",
-        "switchNode": "تبديل العقدة"
+        "switchNode": "تبديل العقدة",
+        "favoriteNode": "إضافة العقدة الحالية إلى المفضلة",
+        "unfavoriteNode": "إزالة من المفضلة"
       },
       "labels": {
         "globalMode": "الوضع العالمي",
@@ -102,7 +104,14 @@
         "ruleTarget": "Rule Target",
         "defaultRoute": "Default",
         "ruleCount": "{{count}} rules",
-        "noActiveNode": "No active proxy node"
+        "noActiveNode": "No active proxy node",
+        "favoriteNode": "العقدة المفضلة"
+      },
+      "placeholders": {
+        "search": "بحث",
+        "noMatches": "لا توجد نتائج",
+        "noFavorites": "لا توجد عناصر مفضلة",
+        "selectFavorite": "اختر عقدة مفضلة"
       },
       "status": {
         "testing": "جارٍ الاختبار",

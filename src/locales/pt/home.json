@@ -92,7 +92,9 @@
       "title": "Nó atual",
       "actions": {
         "refreshDelay": "Teste de latência",
-        "switchNode": "Trocar nó"
+        "switchNode": "Trocar nó",
+        "favoriteNode": "Adicionar nó atual aos favoritos",
+        "unfavoriteNode": "Remover dos favoritos"
       },
       "labels": {
         "globalMode": "Modo global",
@@ -102,7 +104,14 @@
         "ruleTarget": "Destino das regras",
         "defaultRoute": "Padrão",
         "ruleCount": "{{count}} regras",
-        "noActiveNode": "Nenhum nó de proxy ativo"
+        "noActiveNode": "Nenhum nó de proxy ativo",
+        "favoriteNode": "Nó favorito"
+      },
+      "placeholders": {
+        "search": "Pesquisar",
+        "noMatches": "Nenhum resultado",
+        "noFavorites": "Nenhum favorito",
+        "selectFavorite": "Selecionar nó favorito"
       },
       "status": {
         "testing": "Testando",

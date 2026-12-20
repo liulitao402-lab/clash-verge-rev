@@ -92,7 +92,9 @@
       "title": "Nodo actual",
       "actions": {
         "refreshDelay": "Prueba de latencia",
-        "switchNode": "Cambiar nodo"
+        "switchNode": "Cambiar nodo",
+        "favoriteNode": "Añadir nodo actual a favoritos",
+        "unfavoriteNode": "Quitar de favoritos"
       },
       "labels": {
         "globalMode": "Global Mode",
@@ -102,7 +104,14 @@
         "ruleTarget": "Destino de reglas",
         "defaultRoute": "Predeterminado",
         "ruleCount": "{{count}} reglas",
-        "noActiveNode": "No hay nodos de proxy activos"
+        "noActiveNode": "No hay nodos de proxy activos",
+        "favoriteNode": "Nodo favorito"
+      },
+      "placeholders": {
+        "search": "Buscar",
+        "noMatches": "Sin coincidencias",
+        "noFavorites": "Sin favoritos",
+        "selectFavorite": "Seleccionar nodo favorito"
       },
       "status": {
         "testing": "Probando",

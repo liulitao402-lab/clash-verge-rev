@@ -92,7 +92,9 @@
       "title": "Current Node",
       "actions": {
         "refreshDelay": "Delay check",
-        "switchNode": "Switch node"
+        "switchNode": "Switch node",
+        "favoriteNode": "Favorite current node",
+        "unfavoriteNode": "Remove from favorites"
       },
       "labels": {
         "globalMode": "Global Mode",
@@ -102,7 +104,14 @@
         "ruleTarget": "Rule Target",
         "defaultRoute": "Default",
         "ruleCount": "{{count}} rules",
-        "noActiveNode": "No active proxy node"
+        "noActiveNode": "No active proxy node",
+        "favoriteNode": "Favorite Node"
+      },
+      "placeholders": {
+        "search": "Search",
+        "noMatches": "No matches",
+        "noFavorites": "No favorites",
+        "selectFavorite": "Select favorite node"
       },
       "status": {
         "testing": "Testing",

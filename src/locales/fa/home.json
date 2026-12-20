@@ -92,7 +92,9 @@
       "title": "Current Node",
       "actions": {
         "refreshDelay": "بررسی تأخیر",
-        "switchNode": "تغییر گره"
+        "switchNode": "تغییر گره",
+        "favoriteNode": "افزودن گره فعلی به علاقه‌مندی‌ها",
+        "unfavoriteNode": "حذف از علاقه‌مندی‌ها"
       },
       "labels": {
         "globalMode": "حالت جهانی",
@@ -102,7 +104,14 @@
         "ruleTarget": "Rule Target",
         "defaultRoute": "Default",
         "ruleCount": "{{count}} rules",
-        "noActiveNode": "No active proxy node"
+        "noActiveNode": "No active proxy node",
+        "favoriteNode": "گره موردعلاقه"
+      },
+      "placeholders": {
+        "search": "جستجو",
+        "noMatches": "نتیجه‌ای یافت نشد",
+        "noFavorites": "هیچ مورد علاقه‌ای وجود ندارد",
+        "selectFavorite": "انتخاب گره موردعلاقه"
       },
       "status": {
         "testing": "در حال آزمایش",

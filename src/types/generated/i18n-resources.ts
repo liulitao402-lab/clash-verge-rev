@@ -102,18 +102,27 @@ export interface TranslationResources {
         }
         currentProxy: {
           actions: {
+            favoriteNode: string
             refreshDelay: string
             switchNode: string
+            unfavoriteNode: string
           }
           labels: {
             defaultRoute: string
             directMode: string
+            favoriteNode: string
             globalMode: string
             group: string
             noActiveNode: string
             proxy: string
             ruleCount: string
             ruleTarget: string
+          }
+          placeholders: {
+            noFavorites: string
+            noMatches: string
+            search: string
+            selectFavorite: string
           }
           status: {
             error: string

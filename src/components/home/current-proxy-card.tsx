@@ -2,7 +2,9 @@ import {
   AccessTimeRounded,
   ArrowDropDown,
   ChevronRight,
+  ClearRounded,
   NetworkCheckRounded,
+  SearchRounded,
   WifiOff as SignalError,
   SignalWifi3Bar as SignalGood,
   SignalWifi2Bar as SignalMedium,
@@ -11,6 +13,8 @@ import {
   SignalWifi1Bar as SignalWeak,
   SortByAlphaRounded,
   SortRounded,
+  StarOutlineRounded,
+  StarRounded,
   SwapHorizRounded,
 } from '@mui/icons-material'
 import {
@@ -20,11 +24,13 @@ import {
   Chip,
   ClickAwayListener,
   IconButton,
+  InputAdornment,
   MenuItem,
   MenuList,
   Paper,
   Popper,
   type PopperProps,
+  TextField,
   Tooltip,
   Typography,
   alpha,
@@ -44,9 +50,17 @@ import {
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
+import {
+  getFavoriteNodeNames,
+  removeFavoriteNode,
+  toggleFavoriteNode,
+  type FavoriteNodesByGroup,
+} from '@/components/home/current-proxy-favorites'
+import { filterLocalOptions } from '@/components/home/current-proxy-search'
 import { EnhancedCard } from '@/components/home/enhanced-card'
 import type { ProxySortType } from '@/components/proxy/use-filter-sort'
 import { useGroupDelays } from '@/hooks/use-group-delays'
+import { useLocalStorage } from '@/hooks/use-local-storage'
 import { useProfiles } from '@/hooks/use-profiles'
 import { useProxySelection } from '@/hooks/use-proxy-selection'
 import { useVerge } from '@/hooks/use-verge'
@@ -78,6 +92,8 @@ import {
 
 const STORAGE_KEY_GROUP = 'clash-verge-selected-proxy-group'
 const STORAGE_KEY_SORT_TYPE = 'clash-verge-proxy-sort-type'
+const STORAGE_KEY_FAVORITE_NODES = 'clash-verge-favorite-proxy-nodes'
+const EMPTY_FAVORITE_NODES: FavoriteNodesByGroup = {}
 
 const AUTO_CHECK_DEFAULT_INTERVAL_MINUTES = 5
 const AUTO_CHECK_INITIAL_DELAY_MS = 100
@@ -139,6 +155,7 @@ interface ChainLevel {
 const SELECTABLE_GROUP_TYPES = ['Selector', 'URLTest', 'Fallback']
 
 const ENTRY_SELECT = 'entry'
+const FAVORITE_SELECT = 'favorite'
 const levelSelect = (groupName: string) => `level:${groupName}`
 
 const resolveChain = (view: ProxyViewV1, entry: ProxyGroupView) => {
@@ -270,7 +287,8 @@ interface PersistentSelectProps {
   disabled: boolean
   keepOpenRef: React.RefObject<HTMLElement | null>
   onOpenChange: (open: boolean) => void
-  renderOptions: () => React.ReactNode
+  renderOptions: (searchText: string) => React.ReactNode
+  emptyText?: string
 }
 
 const PersistentSelect = ({
@@ -281,19 +299,28 @@ const PersistentSelect = ({
   keepOpenRef,
   onOpenChange,
   renderOptions,
+  emptyText,
 }: PersistentSelectProps) => {
+  const { t } = useTranslation()
   const id = useId()
   const labelId = `${id}-label`
   const valueId = `${id}-value`
   const listboxId = `${id}-listbox`
   const anchorRef = useRef<HTMLButtonElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const [searchText, setSearchText] = useState('')
+  const [lastOpen, setLastOpen] = useState(open)
+
+  if (lastOpen !== open) {
+    setLastOpen(open)
+    setSearchText('')
+  }
 
   const popperOptions = useMemo<PopperProps['popperOptions']>(
     () => ({
       onFirstUpdate: () => {
         const list = listRef.current
-        const paper = list?.parentElement
         const item =
           list?.querySelector<HTMLElement>(
             '[aria-selected="true"]:not([aria-disabled="true"])',
@@ -301,14 +328,14 @@ const PersistentSelect = ({
           list?.querySelector<HTMLElement>(
             '[role="option"]:not([aria-disabled="true"])',
           )
-        if (!item || !paper) return
-
-        // Focusing before positioning can scroll the page instead of just the menu.
-        item.focus({ preventScroll: true })
-        paper.scrollTop +=
-          item.getBoundingClientRect().top -
-          paper.getBoundingClientRect().top -
-          (paper.clientHeight - item.offsetHeight) / 2
+        if (item && list) {
+          // Scroll explicitly so positioning cannot scroll the page.
+          list.scrollTop +=
+            item.getBoundingClientRect().top -
+            list.getBoundingClientRect().top -
+            (list.clientHeight - item.offsetHeight) / 2
+        }
+        searchInputRef.current?.focus({ preventScroll: true })
       },
     }),
     [],
@@ -439,16 +466,70 @@ const PersistentSelect = ({
             elevation={8}
             sx={{
               maxHeight: `var(--proxy-menu-max-height, ${PROXY_MENU_MAX_HEIGHT}px)`,
-              overflow: 'auto',
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
             }}
           >
+            <Box
+              sx={{
+                flexShrink: 0,
+                p: 1,
+                borderBottom: 1,
+                borderColor: 'divider',
+              }}
+            >
+              <TextField
+                inputRef={searchInputRef}
+                size="small"
+                fullWidth
+                value={searchText}
+                onChange={(event) => setSearchText(event.target.value)}
+                placeholder={t(
+                  'home.components.currentProxy.placeholders.search',
+                )}
+                autoComplete="off"
+                slotProps={{
+                  htmlInput: {
+                    'aria-label': t(
+                      'home.components.currentProxy.placeholders.search',
+                    ),
+                  },
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchRounded fontSize="small" />
+                      </InputAdornment>
+                    ),
+                    endAdornment: searchText ? (
+                      <InputAdornment position="end">
+                        <IconButton
+                          size="small"
+                          aria-label={t('shared.actions.clear')}
+                          onClick={() => {
+                            setSearchText('')
+                            searchInputRef.current?.focus({
+                              preventScroll: true,
+                            })
+                          }}
+                        >
+                          <ClearRounded fontSize="small" />
+                        </IconButton>
+                      </InputAdornment>
+                    ) : undefined,
+                  },
+                }}
+              />
+            </Box>
             <MenuList
               ref={listRef}
               id={listboxId}
               role="listbox"
               aria-labelledby={labelId}
               variant="selectedMenu"
+              sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }}
               onClick={(event) => {
+                if (event.defaultPrevented) return
                 // A disabled option passes its click to the list itself.
                 if (!(event.target as Element).closest('[role="option"]'))
                   return
@@ -456,7 +537,19 @@ const PersistentSelect = ({
                 anchorRef.current?.focus({ preventScroll: true })
               }}
             >
-              {open && renderOptions()}
+              {open &&
+                (renderOptions(searchText) ?? (
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    role="status"
+                    sx={{ px: 2, py: 1.5 }}
+                  >
+                    {searchText.trim() || !emptyText
+                      ? t('home.components.currentProxy.placeholders.noMatches')
+                      : emptyText}
+                  </Typography>
+                ))}
             </MenuList>
           </Paper>
         </Popper>
@@ -482,6 +575,8 @@ const ProxyMenuOption = memo(function ProxyMenuOption({
   fixedProxyInUsed,
   delay,
   onChange,
+  onRemove,
+  removeLabel,
 }: {
   option: ProxyOption
   selected: boolean
@@ -489,6 +584,8 @@ const ProxyMenuOption = memo(function ProxyMenuOption({
   fixedProxyInUsed: boolean
   delay: number
   onChange: (proxyName: string) => void
+  onRemove?: (proxyName: string) => void
+  removeLabel?: string
 }) {
   return (
     <MenuItem
@@ -496,7 +593,8 @@ const ProxyMenuOption = memo(function ProxyMenuOption({
       aria-selected={selected}
       selected={selected}
       disabled={option.disabled}
-      onClick={() => {
+      onClick={(event) => {
+        if (event.defaultPrevented) return
         if (!option.disabled) onChange(option.name)
       }}
       sx={{
@@ -536,6 +634,22 @@ const ProxyMenuOption = memo(function ProxyMenuOption({
             flexShrink: 0,
           }}
         />
+      )}
+      {onRemove && (
+        <Tooltip title={removeLabel ?? ''}>
+          <IconButton
+            size="small"
+            color="warning"
+            aria-label={removeLabel}
+            onClick={(event) => {
+              event.preventDefault()
+              onRemove(option.name)
+            }}
+            sx={{ ml: 0.5, mr: -0.75 }}
+          >
+            <StarRounded fontSize="small" />
+          </IconButton>
+        </Tooltip>
       )}
     </MenuItem>
   )
@@ -620,8 +734,14 @@ const PersistentProxySelect = ({
           )}
         </Box>
       }
-      renderOptions={() =>
-        options.map((option) => {
+      renderOptions={(searchText) => {
+        const visibleOptions = filterLocalOptions(
+          options,
+          searchText,
+          (option) => [option.name],
+        )
+        if (visibleOptions.length === 0) return null
+        return visibleOptions.map((option) => {
           const selected = option.value === value
           const isFixed = option.name === fixed
           const delay = option.disabled
@@ -640,7 +760,7 @@ const PersistentProxySelect = ({
             />
           )
         })
-      }
+      }}
     />
   )
 }
@@ -672,6 +792,11 @@ export const CurrentProxyCard = () => {
     (baseKey: string) =>
       currentProfileId ? `${baseKey}:${currentProfileId}` : baseKey,
     [currentProfileId],
+  )
+
+  const [favoriteNodesByGroup, setFavoriteNodesByGroup] = useLocalStorage(
+    getProfileStorageKey(STORAGE_KEY_FAVORITE_NODES),
+    EMPTY_FAVORITE_NODES,
   )
 
   const readProfileScopedItem = useCallback(
@@ -867,6 +992,66 @@ export const CurrentProxyCard = () => {
       : currentMember
         ? leafDelays.of(currentMember)
         : -1
+
+  const favoriteNames = useMemo(
+    () => getFavoriteNodeNames(favoriteNodesByGroup, leafGroupName),
+    [favoriteNodesByGroup, leafGroupName],
+  )
+
+  const favoriteOptions = useMemo<ProxyOption[]>(() => {
+    if (!proxyView || !leafLevel || favoriteNames.length === 0) return []
+    const membersByName = new Map<string, ProxyOption>()
+    leafLevel.group.members.forEach((memberRef, memberIndex) => {
+      const member = resolveMember(proxyView, memberRef)
+      if (!isInteractableMember(member) || membersByName.has(member.ref.name))
+        return
+      membersByName.set(member.ref.name, {
+        memberIndex,
+        member,
+        value: optionValue(memberIndex, member),
+        name: member.ref.name,
+        disabled: false,
+      })
+    })
+    return favoriteNames.flatMap((name) => {
+      const option = membersByName.get(name)
+      return option ? [option] : []
+    })
+  }, [favoriteNames, leafLevel, proxyView])
+
+  const isCurrentFavorite =
+    !!selectedProxyName && favoriteNames.includes(selectedProxyName)
+
+  const favoriteDisplayName = isCurrentFavorite
+    ? selectedProxyName
+    : favoriteOptions.length > 0
+      ? t('home.components.currentProxy.placeholders.selectFavorite')
+      : t('home.components.currentProxy.placeholders.noFavorites')
+
+  const handleToggleFavorite = useCallback(() => {
+    if (isDirectMode || !leafGroupName || !selectedProxyName) return
+    setFavoriteNodesByGroup((previous) =>
+      toggleFavoriteNode(previous, leafGroupName, selectedProxyName),
+    )
+  }, [isDirectMode, leafGroupName, selectedProxyName, setFavoriteNodesByGroup])
+
+  const handleRemoveFavorite = useCallback(
+    (proxyName: string) => {
+      if (!leafGroupName) return
+      setFavoriteNodesByGroup((previous) =>
+        removeFavoriteNode(previous, leafGroupName, proxyName),
+      )
+    },
+    [leafGroupName, setFavoriteNodesByGroup],
+  )
+
+  const handleFavoriteSelect = useCallback(
+    (proxyName: string) => {
+      if (!leafLevel) return
+      select(leafGroupName, proxyName, leafLevel.group.fixed)
+    },
+    [leafGroupName, leafLevel, select],
+  )
 
   const fastestMember = useMemo(() => {
     if (typeof leafDelays === 'number' || !proxyView || !leafLevel) {
@@ -1232,11 +1417,20 @@ export const CurrentProxyCard = () => {
               disabled={isGlobalMode || isDirectMode}
               keepOpenRef={delayButtonRef}
               onOpenChange={(open) => setOpenSelect(open ? ENTRY_SELECT : null)}
-              renderOptions={() =>
-                entries.map((entry) => {
-                  const { group, ruleCount } = entry
-                  const activeName = resolveChain(proxyView!, group).at(-1)
-                    ?.current?.member.ref.name
+              renderOptions={(searchText) => {
+                if (!proxyView) return null
+                const visibleEntries = filterLocalOptions(
+                  entries.map((entry) => ({
+                    ...entry,
+                    activeName: resolveChain(proxyView, entry.group).at(-1)
+                      ?.current?.member.ref.name,
+                  })),
+                  searchText,
+                  ({ group, activeName }) => [group.name, activeName],
+                )
+                if (visibleEntries.length === 0) return null
+                return visibleEntries.map((entry) => {
+                  const { group, ruleCount, activeName } = entry
                   return (
                     <MenuItem
                       key={group.name}
@@ -1270,7 +1464,7 @@ export const CurrentProxyCard = () => {
                     </MenuItem>
                   )
                 })
-              }
+              }}
             />
             {levelRows.map((row) => (
               <Box key={row[0].group.name} sx={{ display: 'flex', gap: 1 }}>
@@ -1301,6 +1495,98 @@ export const CurrentProxyCard = () => {
                 ))}
               </Box>
             ))}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Box sx={{ minWidth: 0, flex: 1 }}>
+                <PersistentSelect
+                  label={t('home.components.currentProxy.labels.favoriteNode')}
+                  displayValue={
+                    <Typography
+                      noWrap
+                      sx={{
+                        minWidth: 0,
+                        flex: 1,
+                        color: isCurrentFavorite
+                          ? 'text.primary'
+                          : 'text.secondary',
+                      }}
+                    >
+                      {favoriteDisplayName}
+                    </Typography>
+                  }
+                  open={openSelect === FAVORITE_SELECT}
+                  disabled={isDirectMode}
+                  keepOpenRef={delayButtonRef}
+                  emptyText={t(
+                    'home.components.currentProxy.placeholders.noFavorites',
+                  )}
+                  onOpenChange={(open) =>
+                    setOpenSelect(open ? FAVORITE_SELECT : null)
+                  }
+                  renderOptions={(searchText) => {
+                    const visibleOptions = filterLocalOptions(
+                      favoriteOptions,
+                      searchText,
+                      (option) => [option.name],
+                    )
+                    if (visibleOptions.length === 0) return null
+                    const fixed = leafLevel?.group.fixed
+                    return visibleOptions.map((option) => (
+                      <ProxyMenuOption
+                        key={option.name}
+                        option={option}
+                        selected={option.name === selectedProxyName}
+                        isFixed={option.name === fixed}
+                        fixedProxyInUsed={selectedProxyName === fixed}
+                        delay={delayManager.getDelayFix(
+                          option.member,
+                          leafGroupName,
+                        )}
+                        onChange={handleFavoriteSelect}
+                        onRemove={handleRemoveFavorite}
+                        removeLabel={t(
+                          'home.components.currentProxy.actions.unfavoriteNode',
+                        )}
+                      />
+                    ))
+                  }}
+                />
+              </Box>
+              <Tooltip
+                title={t(
+                  isCurrentFavorite
+                    ? 'home.components.currentProxy.actions.unfavoriteNode'
+                    : 'home.components.currentProxy.actions.favoriteNode',
+                )}
+              >
+                <span style={{ display: 'inline-flex' }}>
+                  <IconButton
+                    size="small"
+                    color={isCurrentFavorite ? 'warning' : 'inherit'}
+                    onClick={handleToggleFavorite}
+                    disabled={isDirectMode || !selectedProxyName}
+                    aria-label={t(
+                      isCurrentFavorite
+                        ? 'home.components.currentProxy.actions.unfavoriteNode'
+                        : 'home.components.currentProxy.actions.favoriteNode',
+                    )}
+                    aria-pressed={isCurrentFavorite}
+                    sx={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: 1,
+                      border: 1,
+                      borderColor: 'divider',
+                    }}
+                  >
+                    {isCurrentFavorite ? (
+                      <StarRounded />
+                    ) : (
+                      <StarOutlineRounded />
+                    )}
+                  </IconButton>
+                </span>
+              </Tooltip>
+            </Box>
           </Box>
         </Box>
       ) : (

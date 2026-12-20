@@ -92,7 +92,9 @@
       "title": "현재 노드",
       "actions": {
         "refreshDelay": "지연 확인",
-        "switchNode": "노드 전환"
+        "switchNode": "노드 전환",
+        "favoriteNode": "현재 노드를 즐겨찾기에 추가",
+        "unfavoriteNode": "즐겨찾기에서 제거"
       },
       "labels": {
         "globalMode": "전역 모드",
@@ -102,7 +104,14 @@
         "ruleTarget": "규칙 대상",
         "defaultRoute": "기본",
         "ruleCount": "규칙 {{count}}개",
-        "noActiveNode": "활성 프록시 노드 없음"
+        "noActiveNode": "활성 프록시 노드 없음",
+        "favoriteNode": "즐겨찾기 노드"
+      },
+      "placeholders": {
+        "search": "검색",
+        "noMatches": "일치하는 항목이 없습니다",
+        "noFavorites": "즐겨찾기 없음",
+        "selectFavorite": "즐겨찾기 노드 선택"
       },
       "status": {
         "testing": "테스트 중",

@@ -92,7 +92,9 @@
       "title": "Node hiện tại",
       "actions": {
         "refreshDelay": "Kiểm tra độ trễ",
-        "switchNode": "Chuyển node"
+        "switchNode": "Chuyển node",
+        "favoriteNode": "Thêm node hiện tại vào yêu thích",
+        "unfavoriteNode": "Xóa khỏi yêu thích"
       },
       "labels": {
         "globalMode": "Chế độ toàn cầu",
@@ -102,7 +104,14 @@
         "ruleTarget": "Đích quy tắc",
         "defaultRoute": "Mặc định",
         "ruleCount": "{{count}} quy tắc",
-        "noActiveNode": "Chưa có node proxy nào được chọn"
+        "noActiveNode": "Chưa có node proxy nào được chọn",
+        "favoriteNode": "Node yêu thích"
+      },
+      "placeholders": {
+        "search": "Tìm kiếm",
+        "noMatches": "Không có kết quả",
+        "noFavorites": "Chưa có mục yêu thích",
+        "selectFavorite": "Chọn node yêu thích"
       },
       "status": {
         "testing": "Đang kiểm tra",

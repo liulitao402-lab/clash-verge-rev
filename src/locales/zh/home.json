@@ -92,7 +92,9 @@
       "title": "当前节点",
       "actions": {
         "refreshDelay": "延迟测试",
-        "switchNode": "节点切换"
+        "switchNode": "节点切换",
+        "favoriteNode": "收藏当前节点",
+        "unfavoriteNode": "取消收藏"
       },
       "labels": {
         "globalMode": "全局模式",
@@ -102,7 +104,14 @@
         "ruleTarget": "规则入口",
         "defaultRoute": "默认",
         "ruleCount": "{{count}} 条规则",
-        "noActiveNode": "暂无激活的代理节点"
+        "noActiveNode": "暂无激活的代理节点",
+        "favoriteNode": "收藏节点"
+      },
+      "placeholders": {
+        "search": "搜索",
+        "noMatches": "没有匹配项",
+        "noFavorites": "暂无收藏",
+        "selectFavorite": "选择收藏节点"
       },
       "status": {
         "testing": "测试中",

@@ -92,7 +92,9 @@
       "title": "Current Node",
       "actions": {
         "refreshDelay": "Periksa Keterlambatan",
-        "switchNode": "Ganti node"
+        "switchNode": "Ganti node",
+        "favoriteNode": "Jadikan node saat ini favorit",
+        "unfavoriteNode": "Hapus dari favorit"
       },
       "labels": {
         "globalMode": "Mode Global",
@@ -102,7 +104,14 @@
         "ruleTarget": "Rule Target",
         "defaultRoute": "Default",
         "ruleCount": "{{count}} rules",
-        "noActiveNode": "No active proxy node"
+        "noActiveNode": "No active proxy node",
+        "favoriteNode": "Node Favorit"
+      },
+      "placeholders": {
+        "search": "Cari",
+        "noMatches": "Tidak ada hasil",
+        "noFavorites": "Tidak ada favorit",
+        "selectFavorite": "Pilih node favorit"
       },
       "status": {
         "testing": "Menguji",
